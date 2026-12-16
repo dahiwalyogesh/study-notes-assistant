@@ -46,7 +46,16 @@ def load_collection():
 
 @st.cache_resource
 def load_client():
-    return Anthropic(api_key=os.getenv("L1"))
+    api_key = os.getenv("ANTHROPIC_API_KEY")          # 1. try .env (my computer)
+    if not api_key:
+        try:
+            api_key = st.secrets["ANTHROPIC_API_KEY"]  # 2. try Streamlit Secrets (cloud)
+        except Exception:
+            api_key = None                             # 3. no key found anywhere
+    if not api_key:
+        st.error("API key not found. Add ANTHROPIC_API_KEY to Secrets.")
+        st.stop()                                      # 4. stop with a clear message
+    return Anthropic(api_key=api_key)
 
 
 collection = load_collection()
